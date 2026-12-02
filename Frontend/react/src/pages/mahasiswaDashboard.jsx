@@ -1,13 +1,76 @@
 
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './mahasiswaDashboard.css';
+
 
 export default function MahasiswaDashboard() {
     const { user, loading, logout } = useAuth();
     const navigate = useNavigate();
     const [error, setError] = useState('');
+    const [mataKuliah, setMataKuliah] = useState([]);
+    const [loadingMataKuliah, setLoadingMataKuliah] = useState(true);
+    const [pertemuan, setPertemuan] = useState([]);
+    const [selectedMataKuliah, setSelectedMataKuliah] = useState(null);
+    const [loadingPertemuan, setLoadingPertemuan] = useState(false);
+
+    async function fetchMataKuliah() {
+    try {
+        const response = await fetch(
+            'http://localhost:5000/api/mahasiswa-dashboard/dashboard',
+            {
+                credentials: 'include'
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Gagal mengambil mata kuliah');
+        }
+
+        setMataKuliah(result.data);
+
+    } catch (err) {
+        setError(err.message || 'Terjadi kesalahan');
+    } finally {
+        setLoadingMataKuliah(false);
+    }
+}
+
+    async function fetchPertemuan(mataKuliahId) {
+    try {
+        setLoadingPertemuan(true);
+        setError('');
+
+        const response = await fetch(
+            `http://localhost:5000/api/mahasiswa-dashboard/mata-kuliah/${mataKuliahId}/pertemuan`,
+            {
+                credentials: 'include'
+            }
+        );
+
+        const result = await response.json();
+
+        if (!response.ok) {
+            throw new Error(result.message || 'Gagal mengambil data pertemuan');
+        }
+
+        setPertemuan(result.data);
+        setSelectedMataKuliah(mataKuliahId);
+
+    } catch (err) {
+        setError(err.message || 'Terjadi kesalahan');
+        setPertemuan([]);
+    } finally {
+        setLoadingPertemuan(false);
+    }
+}
+
+    useEffect(() => {
+        fetchMataKuliah();
+    }, []);
 
     async function handleLogout() {
         try {
@@ -84,6 +147,65 @@ export default function MahasiswaDashboard() {
                 )}
 
             </section>
+
+            <section className="mahasiswa-courses">
+    <div className="courses-heading">
+        <h2>Mata Kuliah Saya</h2>
+        <span>Daftar mata kuliah yang kamu ikuti.</span>
+    </div>
+
+    {loadingMataKuliah ? (
+        <p>Memuat mata kuliah...</p>
+    ) : mataKuliah.length > 0 ? (
+        <div className="courses-list">
+            {mataKuliah.map((item) => (
+                <div className="course-item" key={item._id}>
+                    <h3>{item.mataKuliahId.namaMK}</h3>
+                    <p>Kode: {item.mataKuliahId.kodeMK}</p>
+                    <p>SKS: {item.mataKuliahId.sks}</p>
+                    <p>Semester: {item.mataKuliahId.semester}</p>
+                    <button onClick={() => fetchPertemuan(item.mataKuliahId._id)}>
+                        Lihat Pertemuan
+                    </button>
+                </div>
+            ))}
+        </div>
+    ) : (
+        <p>Belum ada mata kuliah yang didaftarkan.</p>
+    )}
+</section>
+
+    <section className="mahasiswa-meetings">
+    <div className="meetings-heading">
+        <h2>Daftar Pertemuan</h2>
+        <span>Materi perkuliahan berdasarkan mata kuliah yang dipilih.</span>
+    </div>
+
+    {loadingPertemuan ? (
+        <p>Memuat data pertemuan...</p>
+    ) : selectedMataKuliah ? (
+        pertemuan.length > 0 ? (
+            <div className="meetings-list">
+                {pertemuan.map((item) => (
+                    <div className="meeting-item" key={item._id}>
+                        <h3>Pertemuan {item.nomorPertemuan}</h3>
+                        <p>Topik: {item.topik}</p>
+                        <p>
+                            Tanggal: {
+                                new Date(item.tanggal).toLocaleDateString('id-ID')
+                            }
+                        </p>
+                        <p>{item.deskripsi || 'Tidak ada deskripsi.'}</p>
+                    </div>
+                ))}
+            </div>
+        ) : (
+            <p>Belum ada pertemuan untuk mata kuliah ini.</p>
+        )
+    ) : (
+        <p>Pilih mata kuliah untuk melihat daftar pertemuan.</p>
+    )}
+</section>
 
         </main>
     );

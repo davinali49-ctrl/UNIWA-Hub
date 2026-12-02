@@ -1,6 +1,5 @@
 const jwt = require('jsonwebtoken');
 
-// Memeriksa token login
 function authenticateToken(req, res, next) {
     const token = req.cookies?.token;
 
@@ -25,9 +24,7 @@ function authenticateToken(req, res, next) {
             message: 'Token tidak valid atau kedaluwarsa'
         });
     }
-} // PENTING: authenticateToken ditutup di sini!
-
-// Memeriksa hak akses
+}
 function authorize(...allowedRoles) {
     return (req, res, next) => {
         if (!req.user || !allowedRoles.includes(req.user.role)) {
@@ -40,7 +37,6 @@ function authorize(...allowedRoles) {
     };
 }
 
-// Ekspor kedua fungsi
 module.exports = {
     authenticateToken,
     authorize

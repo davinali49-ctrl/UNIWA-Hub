@@ -9,7 +9,6 @@ const { authenticateToken } = require('../middleware/authMiddleware');
 
 const router = express.Router();
 
-// Pengaturan cookie
 const cookieOptions = {
     httpOnly: true,
     secure: process.env.NODE_ENV === 'production',
@@ -17,7 +16,6 @@ const cookieOptions = {
     path: '/'
 };
 
-// Membuat JWT
 function createToken(user) {
     return jwt.sign(
         { role: user.role },
@@ -29,7 +27,6 @@ function createToken(user) {
     );
 }
 
-// REGISTER MAHASISWA
 router.post('/register', async (req, res) => {
     try {
         const { nim, email, password } = req.body;
@@ -53,7 +50,6 @@ router.post('/register', async (req, res) => {
             });
         }
 
-        // Cari NIM mahasiswa
         const mahasiswa = await Mahasiswa.findOne({
             nim: nim.trim()
         });
@@ -64,7 +60,6 @@ router.post('/register', async (req, res) => {
             });
         }
 
-        // Periksa akun mahasiswa
         const existingAccount = await User.findOne({
             mahasiswaId: mahasiswa._id
         });
@@ -75,7 +70,6 @@ router.post('/register', async (req, res) => {
             });
         }
 
-        // Periksa email
         const normalizedEmail = email.trim().toLowerCase();
 
         const existingEmail = await User.findOne({
@@ -88,10 +82,8 @@ router.post('/register', async (req, res) => {
             });
         }
 
-        // Hash password
         const hashedPassword = await bcrypt.hash(password, 12);
 
-        // Buat akun
         const newUser = await User.create({
             email: normalizedEmail,
             password: hashedPassword,
@@ -123,7 +115,6 @@ router.post('/register', async (req, res) => {
     }
 });
 
-// LOGIN
 router.post('/login', async (req, res) => {
     try {
         const { email, password } = req.body;
@@ -149,7 +140,6 @@ router.post('/login', async (req, res) => {
             });
         }
 
-        // Cocokkan password
         const passwordMatch = await bcrypt.compare(
             password,
             user.password
@@ -161,10 +151,8 @@ router.post('/login', async (req, res) => {
             });
         }
 
-        // Buat token
         const token = createToken(user);
 
-        // Simpan token dalam cookie
         res.cookie('token', token, {
             ...cookieOptions,
             maxAge: 24 * 60 * 60 * 1000
@@ -188,7 +176,6 @@ router.post('/login', async (req, res) => {
     }
 });
 
-// LOGOUT
 router.post('/logout', (req, res) => {
     res.clearCookie('token', cookieOptions);
 
@@ -197,7 +184,6 @@ router.post('/logout', (req, res) => {
     });
 });
 
-// MEMERIKSA STATUS LOGIN
 router.get('/me', authenticateToken, async (req, res) => {
     try {
         const user = await User.findById(req.user.id)
