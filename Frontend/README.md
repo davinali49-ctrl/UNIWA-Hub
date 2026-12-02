@@ -1,3 +1,7 @@
 NAMA                : Muhamad Davin Ali Fikri
-NIM                 : 20252210176
-Penjelasan singkat  : UNIWA Hub adalah sebuah laman web sederhana yang berisi informasi dan pengumuman mengenai kegiatan dan agenda Universitas Wahidiyah. Halaman ini menggunakan HTML dan CSS untuk menampilkan beberapa informasi kegiatan kampus. Halaman juga dilengkapi dengan navigasi, form pencarian, serta footer yang memuat identitas pembuat.
+Penjelasan singkat  : Versi statis awal UNIWA Hub (HTML, CSS, JavaScript).
+                      Halaman ini menampilkan informasi dan pengumuman kegiatan
+                      Universitas Wahidiyah, dilengkapi navigasi, pencarian
+                      mahasiswa, dan footer identitas.
+
+Catatan: versi yang aktif digunakan saat ini ada di folder `Frontend/react/`.

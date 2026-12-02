@@ -1,16 +1,32 @@
-# React + Vite
+# UNIWA Hub — Frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplikasi React (Vite) untuk UNIWA Hub. Dokumentasi lengkap proyek ada di [README utama](../../README.md).
 
-Currently, two official plugins are available:
+## Menjalankan
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+Aplikasi berjalan di `http://localhost:5173` dan memanggil API di `http://localhost:5000`.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Script
 
-## Expanding the ESLint configuration
+| Perintah | Fungsi |
+| --- | --- |
+| `npm run dev` | Menjalankan development server |
+| `npm run build` | Build produksi ke folder `dist/` |
+| `npm run preview` | Melihat hasil build |
+| `npm run lint` | Menjalankan ESLint |
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+## Halaman
+
+| Route | Akses |
+| --- | --- |
+| `/#/` | Beranda |
+| `/#/berita` | Berita |
+| `/#/login` | Login |
+| `/#/register` | Registrasi mahasiswa |
+| `/#/admin` | Dashboard admin |
+| `/#/mahasiswa` | Dashboard mahasiswa |

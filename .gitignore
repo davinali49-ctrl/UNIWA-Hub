@@ -1,6 +1,56 @@
-.vscode/
+# ===== Dependencies =====
 node_modules/
 **/node_modules/
+
+# ===== Build output =====
+dist/
 **/dist/
+build/
+**/build/
+dist-ssr/
+*.local
+
+# ===== Environment & secrets =====
 .env
+.env.*
 **/.env
+**/.env.*
+!**/.env.example
+
+# ===== Logs =====
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+lerna-debug.log*
+
+# ===== Backup, archive, temporary =====
+*.bak
+*.backup
+*.old
+*.orig
+*.tmp
+*.temp
+*.zip
+*.rar
+*.7z
+*.tar
+*.gz
+backup/
+**/backup/
+
+# ===== Database dumps =====
+*.sql
+*.dump
+*.bson
+
+# ===== Editor & OS =====
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+*.swp
+*.swo
