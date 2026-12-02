@@ -1,15 +1,15 @@
 import { useState } from 'react';
 import './App.css';
 
-// Data Mahasiswa (contoh, fiktif)
+// Data Mahasiswa
 const DATA_MAHASISWA = [
-  { nama: "Ayu Lestari", nilai: 80 },
-  { nama: "Bagas Pratama", nilai: 70 },
-  { nama: "Citra Maharani", nilai: 90 },
-  { nama: "Dimas Saputra", nilai: 60 },
-  { nama: "Eka Nuraini", nilai: 75 },
-  { nama: "Fajar Ramadhan", nilai: 50 },
-  { nama: "Gita Permata", nilai: 100 },
+  { nama: "Muhammad Anggoro Wijaya", nilai: 80 },
+  { nama: "Andhika Wahyu Rizky", nilai: 70 },
+  { nama: "Muhammad Kholil Arsyad Ramadhan", nilai: 90 },
+  { nama: "Kaka Dino Riady", nilai: 60 },
+  { nama: "Muhammad Faqih Ali Ridho", nilai: 75 },
+  { nama: "Daffa Al Fariz", nilai: 50 },
+  { nama: "Tazkiya Latifatun Nadhiroh", nilai: 100 },
 ];
 
 // Data Pengumuman
