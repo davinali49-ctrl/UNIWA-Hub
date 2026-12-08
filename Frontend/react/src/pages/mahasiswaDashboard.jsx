@@ -1,5 +1,5 @@
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import './mahasiswaDashboard.css';
@@ -14,6 +14,7 @@ export default function MahasiswaDashboard() {
     const [pertemuan, setPertemuan] = useState([]);
     const [selectedMataKuliah, setSelectedMataKuliah] = useState(null);
     const [loadingPertemuan, setLoadingPertemuan] = useState(false);
+    const meetingsRef = useRef(null);
 
     async function fetchMataKuliah() {
     try {
@@ -72,6 +73,15 @@ export default function MahasiswaDashboard() {
         fetchMataKuliah();
     }, []);
 
+    useEffect(() => {
+        if (selectedMataKuliah) {
+            meetingsRef.current?.scrollIntoView({
+                behavior: 'smooth',
+                block: 'start'
+            });
+        }
+    }, [selectedMataKuliah]);
+
     async function handleLogout() {
         try {
             await logout();
@@ -82,37 +92,79 @@ export default function MahasiswaDashboard() {
     }
 
     if (loading) {
-        return <p>Memuat data mahasiswa...</p>;
+        return (
+            <main className="mahasiswa-page">
+                <div className="dashboard-state">
+                    <span className="spinner" aria-hidden="true" />
+                    <p>Memuat data mahasiswa...</p>
+                </div>
+            </main>
+        );
     }
 
     const mahasiswa = user?.mahasiswaId;
 
+    const selectedCourse = mataKuliah.find(
+        (item) => item.mataKuliahId?._id === selectedMataKuliah
+    );
+
+    const totalSKS = mataKuliah.reduce(
+        (total, item) => total + (Number(item.mataKuliahId?.sks) || 0),
+        0
+    );
+
     return (
         <main className="mahasiswa-page">
 
-            <section className="mahasiswa-welcome">
-                <span>Dashboard Mahasiswa</span>
-
-                <h1>
-                    Selamat Datang, {mahasiswa?.nama || 'Mahasiswa'}!
-                </h1>
-
-                <p>Selamat datang di portal UNIWA Hub.</p>
+            <header className="mahasiswa-welcome">
+                <div>
+                    <p className="mahasiswa-kicker">Dashboard Mahasiswa</p>
+                    <h1>Selamat Datang, {mahasiswa?.nama || 'Mahasiswa'}!</h1>
+                    <p className="mahasiswa-subtitle">
+                        Portal akademik UNIWA Hub. Lihat profil, mata kuliah,
+                        dan pertemuanmu dalam satu tempat.
+                    </p>
+                </div>
 
                 <button
+                    type="button"
                     className="mahasiswa-logout"
                     onClick={handleLogout}
                 >
                     Logout
                 </button>
-            </section>
+            </header>
 
             {error && (
-                <p className="dashboard-error">{error}</p>
+                <p className="dashboard-alert" role="alert">{error}</p>
             )}
 
-            <section className="mahasiswa-profile">
+            <section
+                className="dashboard-summary"
+                aria-label="Ringkasan akademik"
+            >
+                <div className="summary-card">
+                    <span>Mata Kuliah</span>
+                    <h2>{mataKuliah.length}</h2>
+                    <p>Mata kuliah yang diambil</p>
+                </div>
 
+                <div className="summary-card">
+                    <span>Total SKS</span>
+                    <h2>{totalSKS}</h2>
+                    <p>Beban studi semester ini</p>
+                </div>
+
+                <div className="summary-card">
+                    <span>Program Studi</span>
+                    <h2 className="summary-text">
+                        {mahasiswa?.prodi || '-'}
+                    </h2>
+                    <p>Program studi terdaftar</p>
+                </div>
+            </section>
+
+            <section className="mahasiswa-profile">
                 <div className="profile-heading">
                     <h2>Profil Mahasiswa</h2>
                     <span>Informasi akun dan identitas kamu.</span>
@@ -120,7 +172,6 @@ export default function MahasiswaDashboard() {
 
                 {mahasiswa ? (
                     <div className="profile-info">
-
                         <div className="profile-item">
                             <span>Nama Lengkap</span>
                             <h3>{mahasiswa.nama}</h3>
@@ -140,72 +191,162 @@ export default function MahasiswaDashboard() {
                             <span>Email</span>
                             <h3>{user.email}</h3>
                         </div>
-
                     </div>
                 ) : (
-                    <p>Data mahasiswa tidak ditemukan.</p>
+                    <p className="empty-state">
+                        Data mahasiswa tidak ditemukan.
+                    </p>
                 )}
-
             </section>
 
             <section className="mahasiswa-courses">
-    <div className="courses-heading">
-        <h2>Mata Kuliah Saya</h2>
-        <span>Daftar mata kuliah yang kamu ikuti.</span>
-    </div>
-
-    {loadingMataKuliah ? (
-        <p>Memuat mata kuliah...</p>
-    ) : mataKuliah.length > 0 ? (
-        <div className="courses-list">
-            {mataKuliah.map((item) => (
-                <div className="course-item" key={item._id}>
-                    <h3>{item.mataKuliahId.namaMK}</h3>
-                    <p>Kode: {item.mataKuliahId.kodeMK}</p>
-                    <p>SKS: {item.mataKuliahId.sks}</p>
-                    <p>Semester: {item.mataKuliahId.semester}</p>
-                    <button onClick={() => fetchPertemuan(item.mataKuliahId._id)}>
-                        Lihat Pertemuan
-                    </button>
-                </div>
-            ))}
-        </div>
-    ) : (
-        <p>Belum ada mata kuliah yang didaftarkan.</p>
-    )}
-</section>
-
-    <section className="mahasiswa-meetings">
-    <div className="meetings-heading">
-        <h2>Daftar Pertemuan</h2>
-        <span>Materi perkuliahan berdasarkan mata kuliah yang dipilih.</span>
-    </div>
-
-    {loadingPertemuan ? (
-        <p>Memuat data pertemuan...</p>
-    ) : selectedMataKuliah ? (
-        pertemuan.length > 0 ? (
-            <div className="meetings-list">
-                {pertemuan.map((item) => (
-                    <div className="meeting-item" key={item._id}>
-                        <h3>Pertemuan {item.nomorPertemuan}</h3>
-                        <p>Topik: {item.topik}</p>
-                        <p>
-                            Tanggal: {
-                                new Date(item.tanggal).toLocaleDateString('id-ID')
-                            }
-                        </p>
-                        <p>{item.deskripsi || 'Tidak ada deskripsi.'}</p>
+                <div className="section-heading">
+                    <div>
+                        <h2>Mata Kuliah Saya</h2>
+                        <span>Daftar mata kuliah yang kamu ikuti.</span>
                     </div>
-                ))}
-            </div>
-        ) : (
-            <p>Belum ada pertemuan untuk mata kuliah ini.</p>
-        )
-    ) : (
-        <p>Pilih mata kuliah untuk melihat daftar pertemuan.</p>
-    )}
-</section>
+                    <span className="count-pill">
+                        {mataKuliah.length} mata kuliah
+                    </span>
+                </div>
+
+                {loadingMataKuliah ? (
+                    <div className="state-block">
+                        <span className="spinner" aria-hidden="true" />
+                        <p>Memuat mata kuliah...</p>
+                    </div>
+                ) : mataKuliah.length > 0 ? (
+                    <div className="courses-list">
+                        {mataKuliah.map((item) => {
+                            const course = item.mataKuliahId;
+                            const isActive =
+                                selectedMataKuliah === course?._id;
+
+                            return (
+                                <article
+                                    className={
+                                        isActive
+                                            ? 'course-item course-item-active'
+                                            : 'course-item'
+                                    }
+                                    key={item._id}
+                                >
+                                    <div className="course-top">
+                                        <span className="course-code">
+                                            {course?.kodeMK || '-'}
+                                        </span>
+                                        <span className="course-credits">
+                                            {course?.sks || 0} SKS
+                                        </span>
+                                    </div>
+
+                                    <h3>{course?.namaMK || 'Mata kuliah'}</h3>
+
+                                    <p className="course-meta">
+                                        Semester {course?.semester || '-'}
+                                    </p>
+
+                                    {course?.deskripsi && (
+                                        <p className="course-description">
+                                            {course.deskripsi}
+                                        </p>
+                                    )}
+
+                                    <button
+                                        type="button"
+                                        className={
+                                            isActive
+                                                ? 'course-button active'
+                                                : 'course-button'
+                                        }
+                                        onClick={() => fetchPertemuan(course?._id)}
+                                        aria-pressed={isActive}
+                                    >
+                                        {isActive
+                                            ? 'Sedang Ditampilkan'
+                                            : 'Lihat Pertemuan'}
+                                    </button>
+                                </article>
+                            );
+                        })}
+                    </div>
+                ) : (
+                    <p className="empty-state">
+                        Belum ada mata kuliah yang didaftarkan.
+                    </p>
+                )}
+            </section>
+
+            <section className="mahasiswa-meetings" ref={meetingsRef}>
+                <div className="section-heading">
+                    <div>
+                        <h2>Daftar Pertemuan</h2>
+                        <span>
+                            {selectedCourse
+                                ? `${selectedCourse.mataKuliahId?.namaMK} · ${selectedCourse.mataKuliahId?.kodeMK}`
+                                : 'Materi perkuliahan berdasarkan mata kuliah yang dipilih.'}
+                        </span>
+                    </div>
+                    {selectedCourse && (
+                        <span className="count-pill">
+                            {pertemuan.length} pertemuan
+                        </span>
+                    )}
+                </div>
+
+                {loadingPertemuan ? (
+                    <div className="state-block">
+                        <span className="spinner" aria-hidden="true" />
+                        <p>Memuat data pertemuan...</p>
+                    </div>
+                ) : selectedMataKuliah ? (
+                    pertemuan.length > 0 ? (
+                        <div className="meetings-list">
+                            {pertemuan.map((item) => (
+                                <article
+                                    className="meeting-item"
+                                    key={item._id}
+                                >
+                                    <div className="meeting-badge">
+                                        <span>Pertemuan</span>
+                                        <strong>{item.nomorPertemuan}</strong>
+                                    </div>
+
+                                    <div className="meeting-body">
+                                        <div className="meeting-top">
+                                            <h3>{item.topik}</h3>
+                                            <time dateTime={item.tanggal}>
+                                                {new Date(item.tanggal).toLocaleDateString(
+                                                    'id-ID',
+                                                    {
+                                                        day: '2-digit',
+                                                        month: 'long',
+                                                        year: 'numeric'
+                                                    }
+                                                )}
+                                            </time>
+                                        </div>
+
+                                        <p>
+                                            {item.deskripsi ||
+                                                'Tidak ada deskripsi.'}
+                                        </p>
+                                    </div>
+                                </article>
+                            ))}
+                        </div>
+                    ) : (
+                        <p className="empty-state">
+                            Belum ada pertemuan untuk mata kuliah ini.
+                        </p>
+                    )
+                ) : (
+                    <p className="empty-state">
+                        Pilih salah satu mata kuliah di atas untuk melihat
+                        daftar pertemuan.
+                    </p>
+                )}
+            </section>
 
         </main>
     );

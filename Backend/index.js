@@ -21,6 +21,8 @@ const krsRoutes = require('./routes/krsRoutes');
 
 const mahasiswaDashboardRoutes = require('./routes/mahasiswaDashboardRoutes');
 
+const beritaRoutes = require('./routes/beritaRoutes');
+
 app.use(cors({
     origin: process.env.FRONTEND_URL || 'http://localhost:5173',
     credentials: true
@@ -35,7 +37,7 @@ app.use('/api/mata-kuliah', mataKuliahRoutes);
 app.use('/api/pertemuan', pertemuanRoutes);
 app.use('/api/krs', krsRoutes);
 app.use('/api/mahasiswa-dashboard', mahasiswaDashboardRoutes);
-
+app.use('/api/berita', beritaRoutes);
 app.get('/', (req, res) => {
     res.json({
         message: 'UNIWA Hub API is running'

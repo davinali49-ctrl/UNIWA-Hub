@@ -1,5 +1,7 @@
-import { useState } from 'react';
-import './App.css';
+import { useState, useEffect } from 'react';
+import './Beranda.css';
+
+const BERITA_URL = 'http://localhost:5000/api/berita';
 
 // Data Mahasiswa
 const DATA_MAHASISWA = [
@@ -12,41 +14,57 @@ const DATA_MAHASISWA = [
   { nama: "Tazkiya Latifatun Nadhiroh", nilai: 100 },
 ];
 
-// Data Pengumuman
-const DATA_PENGUMUMAN = [
-  {
-    id: 1,
-    judul: "Penerimaan Anggota Baru UKM SUFI",
-    kategori: "Kemahasiswaan",
-    tanggal: "17 September 2026",
-    isoTanggal: "2026-09-17",
-    isi: "[Open Recruitment anggota UKM SUFI 2026] Hallo seluruh mahasiswa UNIWA Kalian yang berjiwa muda, kalian yang ingin berkontribusi lebih untuk UKM SUFI Kami memberikan kesempatan kepada teman-teman untuk bergabung bersama kami dalam UKM SUFI.",
-    alur: [
-      "1. Follow akun instagram @pers_uniwa",
-      "2. Mengisi formulir pendaftaran dari Departemen PSDM BEM UNIWA"
-    ]
-  },
-  {
-    id: 2,
-    judul: "Jum'at Sehat",
-    kategori: "Kegiatan",
-    tanggal: "11 September 2026",
-    isoTanggal: "2026-09-11",
-    isi: "Kegiatan Jum'at Sehat akan dilaksanakan pada Jumat pagi sebagai kegiatan bersama untuk menjaga kebugaran dan meningkatkan semangat mahasiswa dalam menjalani aktivitas."
-  },
-  {
-    id: 3,
-    judul: "Pelaksanaan Mujahadah Syahriah Memperingati Maulid Nabi Muhammad SAW 1448 H",
-    kategori: "Kegiatan",
-    tanggal: "25 September 2026",
-    isoTanggal: "2026-09-25",
-    isi: "Kegiatan Mujahadah Syahriah dalam rangka memperingati Maulid Nabi Muhammad SAW 1448 H. Disponsori oleh Fakultas Teknik Universitas Wahidiyah."
-  }
-];
+function getInitials(nama) {
+  return nama
+    .split(' ')
+    .filter(Boolean)
+    .slice(0, 2)
+    .map((kata) => kata[0])
+    .join('')
+    .toUpperCase();
+}
+
+function formatTanggal(value) {
+  if (!value) return '-';
+  const date = new Date(value);
+  if (Number.isNaN(date.getTime())) return '-';
+  return date.toLocaleDateString('id-ID', {
+    day: '2-digit',
+    month: 'long',
+    year: 'numeric'
+  });
+}
 
 export default function Beranda() {
   const [keyword, setKeyword] = useState('');
   const [mhsTerpilih, setMhsTerpilih] = useState(null);
+  const [berita, setBerita] = useState([]);
+  const [loadingBerita, setLoadingBerita] = useState(true);
+  const [errorBerita, setErrorBerita] = useState('');
+
+  useEffect(() => {
+    const fetchBerita = async () => {
+      try {
+        setLoadingBerita(true);
+        setErrorBerita('');
+
+        const response = await fetch(BERITA_URL);
+        const result = await response.json();
+
+        if (!response.ok) {
+          throw new Error(result.message || 'Gagal memuat berita.');
+        }
+
+        setBerita(result.data || []);
+      } catch (err) {
+        setErrorBerita(err.message || 'Gagal memuat berita.');
+      } finally {
+        setLoadingBerita(false);
+      }
+    };
+
+    fetchBerita();
+  }, []);
 
   // Filter daftar mahasiswa berdasarkan keyword
   const hasilFilter = DATA_MAHASISWA.filter((mhs) =>
@@ -56,84 +74,227 @@ export default function Beranda() {
   const handleSearchChange = (e) => {
     const val = e.target.value;
     setKeyword(val);
+
     if (val.trim() === '') {
       setMhsTerpilih(null);
     }
   };
 
-  return (
-    <main>
-        {/* Form Pencarian Mahasiswa */}
-      <form onSubmit={(e) => e.preventDefault()}>
-        <label htmlFor="q">Pencarian Mahasiswa:</label>
-        <input
-          id="q"
-          name="q"
-          type="search"
-          placeholder="Ketik nama mahasiswa..."
-          autoComplete="off"
-          value={keyword}
-          onChange={handleSearchChange}
-        />
-      </form>
+  const handleResetPencarian = () => {
+    setKeyword('');
+    setMhsTerpilih(null);
+  };
 
-      {/* Area Hasil Pencarian & Detail Mahasiswa */}
-      <div className="mhs-container">
-        <div className="mhs-box">
-          <h3>Hasil Pencarian</h3>
-          <ul id="list-mahasiswa">
-            {keyword.trim() === '' ? (
-              <li className="empty">Ketik nama di kotak pencarian...</li>
-            ) : (
-              DATA_MAHASISWA.map((mhs, index) => (
-                <li key={index} onClick={() => setMhsTerpilih(mhs)}>
-                  {mhs.nama}
-                </li>
-              ))
-            )}
-          </ul>
+  const lulus = mhsTerpilih ? mhsTerpilih.nilai >= 70 : false;
+
+  return (
+    <main className="beranda-page">
+
+      <header className="beranda-hero">
+        <div>
+          <p className="beranda-kicker">UNIWA Hub</p>
+          <h1>Beranda</h1>
+          <p className="beranda-subtitle">
+            Cari data mahasiswa dan baca pengumuman terbaru kampus dalam
+            satu halaman.
+          </p>
         </div>
 
-        <div className="mhs-box">
-          <h3>Detail Mahasiswa</h3>
-          <div id="detail-mahasiswa">
+        <span className="beranda-badge">Portal Akademik</span>
+      </header>
+
+      <section className="beranda-search" aria-labelledby="judul-pencarian">
+        <div className="beranda-heading">
+          <div>
+            <h2 id="judul-pencarian">Pencarian Mahasiswa</h2>
+            <span>Ketik nama untuk melihat nilai dan status kelulusan.</span>
+          </div>
+        </div>
+
+        <form
+          className="search-form"
+          role="search"
+          onSubmit={(e) => e.preventDefault()}
+        >
+          <label htmlFor="q">Nama mahasiswa</label>
+
+          <div className="search-input-row">
+            <input
+              id="q"
+              name="q"
+              type="search"
+              placeholder="Ketik nama mahasiswa..."
+              autoComplete="off"
+              value={keyword}
+              onChange={handleSearchChange}
+            />
+
+            {keyword.trim() !== '' && (
+              <button
+                type="button"
+                className="search-clear"
+                onClick={handleResetPencarian}
+              >
+                Hapus
+              </button>
+            )}
+          </div>
+        </form>
+
+        <div className="mhs-grid">
+          <div className="mhs-panel">
+            <div className="panel-heading">
+              <h3>Hasil Pencarian</h3>
+              <span className="beranda-count">
+                {keyword.trim() === ''
+                  ? 'Belum dicari'
+                  : `${hasilFilter.length} hasil`}
+              </span>
+            </div>
+
+            {keyword.trim() === '' ? (
+              <p className="beranda-empty">
+                Ketik nama di kotak pencarian untuk mulai mencari.
+              </p>
+            ) : hasilFilter.length > 0 ? (
+              <ul className="mhs-list">
+                {hasilFilter.map((mhs) => {
+                  const aktif = mhsTerpilih?.nama === mhs.nama;
+
+                  return (
+                    <li key={mhs.nama}>
+                      <button
+                        type="button"
+                        className={aktif ? 'mhs-item active' : 'mhs-item'}
+                        onClick={() => setMhsTerpilih(mhs)}
+                        aria-pressed={aktif}
+                      >
+                        <span className="mhs-initial">
+                          {getInitials(mhs.nama)}
+                        </span>
+
+                        <span className="mhs-name">{mhs.nama}</span>
+
+                        <span
+                          className={
+                            mhs.nilai >= 70
+                              ? 'status-badge lulus'
+                              : 'status-badge tidak-lulus'
+                          }
+                        >
+                          {mhs.nilai >= 70 ? 'Lulus' : 'Tidak Lulus'}
+                        </span>
+                      </button>
+                    </li>
+                  );
+                })}
+              </ul>
+            ) : (
+              <p className="beranda-empty">
+                Tidak ada mahasiswa yang cocok dengan “{keyword}”.
+              </p>
+            )}
+          </div>
+
+          <div className="mhs-panel">
+            <div className="panel-heading">
+              <h3>Detail Mahasiswa</h3>
+            </div>
+
             {!mhsTerpilih ? (
-              <p className="empty">
-                Klik nama mahasiswa di sebelah kiri untuk melihat detail nilai.
+              <p className="beranda-empty">
+                Klik nama mahasiswa di sebelah kiri untuk melihat detail
+                nilai.
               </p>
             ) : (
-              <div>
-                <p><strong>Nama:</strong> {mhsTerpilih.nama}</p>
-                <p><strong>Nilai:</strong> {mhsTerpilih.nilai}</p>
-                <p>
-                  <strong>Status:</strong>{' '}
-                  {mhsTerpilih.nilai >= 70 ? 'Lulus' : 'Tidak Lulus'}
+              <div className="mhs-detail">
+                <div className="mhs-avatar">
+                  {getInitials(mhsTerpilih.nama)}
+                </div>
+
+                <h4>{mhsTerpilih.nama}</h4>
+
+                <div className="mhs-detail-grid">
+                  <div>
+                    <span>Nilai</span>
+                    <strong>{mhsTerpilih.nilai}</strong>
+                  </div>
+
+                  <div>
+                    <span>Status</span>
+                    <strong
+                      className={lulus ? 'text-lulus' : 'text-tidak-lulus'}
+                    >
+                      {lulus ? 'Lulus' : 'Tidak Lulus'}
+                    </strong>
+                  </div>
+                </div>
+
+                <div
+                  className="score-bar"
+                  role="img"
+                  aria-label={`Nilai ${mhsTerpilih.nilai} dari 100`}
+                >
+                  <span
+                    className={lulus ? 'score-fill lulus' : 'score-fill tidak-lulus'}
+                    style={{ width: `${mhsTerpilih.nilai}%` }}
+                  />
+                </div>
+
+                <p className="detail-note">
+                  Nilai minimal kelulusan adalah 70.
                 </p>
               </div>
             )}
           </div>
         </div>
-      </div>
+      </section>
 
-        <section id="daftar-pengumuman">
-          {DATA_PENGUMUMAN.map((item) => (
-            <article key={item.id} data-category={item.kategori}>
-              <h2>{item.judul}</h2>
-              <p>{item.isi}</p>
-              {item.alur && (
-                <>
-                  <p>Alur Pendaftaran:</p>
-                  {item.alur.map((langkah, idx) => (
-                    <p key={idx}>{langkah}</p>
-                  ))}
-                </>
-              )}
-              <p>
-                <time dateTime={item.isoTanggal}>{item.tanggal}</time> · {item.kategori.toLowerCase()}
-              </p>
-            </article>
-          ))}
-        </section>
+      <section
+        className="beranda-announcements"
+        aria-labelledby="judul-pengumuman"
+      >
+        <div className="beranda-heading">
+          <div>
+            <h2 id="judul-pengumuman">Berita Terbaru</h2>
+            <span>Informasi dan kegiatan terbaru di lingkungan kampus.</span>
+          </div>
+          {!loadingBerita && !errorBerita && (
+            <span className="beranda-count">
+              {berita.length} berita
+            </span>
+          )}
+        </div>
+
+        {loadingBerita && (
+          <p className="beranda-empty">Memuat berita...</p>
+        )}
+
+        {errorBerita && (
+          <p className="beranda-empty">{errorBerita}</p>
+        )}
+
+        {!loadingBerita && !errorBerita && berita.length === 0 && (
+          <p className="beranda-empty">Belum ada berita untuk ditampilkan.</p>
+        )}
+
+        {!loadingBerita && !errorBerita && berita.length > 0 && (
+          <div className="announcement-list">
+            {berita.map((item) => (
+              <article className="announcement-card" key={item._id}>
+                <div className="announcement-top">
+                  <span className="announcement-category">Berita</span>
+                  <time dateTime={item.tanggal}>{formatTanggal(item.tanggal)}</time>
+                </div>
+
+                <h3>{item.judul}</h3>
+                <p>{item.isi}</p>
+              </article>
+            ))}
+          </div>
+        )}
+      </section>
+
     </main>
   );
-} 
+}

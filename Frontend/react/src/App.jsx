@@ -15,23 +15,30 @@ export default function App() {
   return (
     <HashRouter>
       <AuthProvider>
-      <header>
-        <h1>Uniwa Hub</h1>
+      <header className="site-header">
+        <div className="site-brand">
+          <span className="site-logo" aria-hidden="true">UH</span>
+
+          <div className="site-brand-text">
+            <h1>Uniwa Hub</h1>
+            <span>Portal Akademik</span>
+          </div>
+        </div>
+
+        <nav className="site-nav" aria-label="Navigasi utama">
+          <NavLink to="/" end>
+            Beranda
+          </NavLink>
+
+          <NavLink to="/berita">
+            Berita
+          </NavLink>
+
+          <NavLink to="/login">
+            Login
+          </NavLink>
+        </nav>
       </header>
-
-      <nav>
-        <NavLink to="/" end>
-          Beranda
-        </NavLink>
-
-        <NavLink to="/berita">
-          Berita
-        </NavLink>
-
-        <NavLink to="/login">
-          Login
-        </NavLink>
-      </nav>
 
       <Routes>
         <Route path="/" element={<Beranda />} />
